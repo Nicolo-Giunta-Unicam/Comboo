@@ -16,6 +16,6 @@ export function setBackdrop(kind: 'menu' | 'duel' | null, arena = '') {
     if (my !== token) return; // nel frattempo si è passati a un'altra schermata
     if (!ok) { cur = ''; hide(); return; }
     // velo nero (--bgdim, default 0.5) nello stesso background-image dell'immagine
-    const next = layers[1 - front], prev = layers[front]; next.style.backgroundImage = `linear-gradient(rgba(0,0,0,var(--bgdim)), rgba(0,0,0,var(--bgdim))), url("${url}")`; next.classList.add('on'); prev.classList.remove('on'); front = 1 - front; document.body.classList.add('hasbg');
+    const next = layers[1 - front], prev = layers[front]; next.style.backgroundImage = `linear-gradient(rgba(0,0,0,1), rgba(0,0,0,var(--bgdim))), url("${url}")`; next.classList.add('on'); prev.classList.remove('on'); front = 1 - front; document.body.classList.add('hasbg');
   });
 }
