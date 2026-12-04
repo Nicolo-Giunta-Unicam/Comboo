@@ -12,6 +12,16 @@ export function burst(kind: 'hit' | 'guard' | 'combo' | 'fw', x: number, y: numb
   const r = document.createElement('div'); r.className = 'fx-ring'; r.style.setProperty('--c', cols[0]); add(r, x, y, 800);
   if (kind === 'guard') { const s = document.createElement('div'); s.className = 'fx-shield'; add(s, x, y, 1000); }
 }
+/** Misura l'altezza delle maiuscole con il font realmente usato da el e la passa al CSS come --capr (in em): serve a disegnare il simbolo ∞ alto quanto le lettere con qualunque font. */
+export function fitCap(el: HTMLElement) {
+  try { const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d'); if (!c) return; c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const a = c.measureText('B').actualBoundingBoxAscent, fs = parseFloat(cs.fontSize); if (a > 0 && fs > 0) el.style.setProperty('--capr', (a / fs).toFixed(3)); } catch { /* resta il valore di riserva del CSS */ }
+}
+/** Stop del gradiente del COMBOO (cyan → viola → rosa): serve a dare al ∞ i colori che il testo ha in quel punto. */
+const BOO_STOPS = [[0, 240, 255], [197, 139, 255], [255, 75, 224]];
+const booAt = (t: number) => { const k = t < .5 ? 0 : 1, u = (t - k * .5) / .5; return `rgb(${BOO_STOPS[k].map((v, i) => Math.round(v + (BOO_STOPS[k + 1][i] - v) * u)).join(',')})`; };
 export function banner(text: string, boo = false, title?: string) { // boo: terza giocata uguale -> "COMBOO" (oo = infinito), colore diverso
-  const b = document.createElement('div'); b.className = 'combofx'; b.innerHTML = `<b class="${boo ? 'boo' : title ? 'syn' : ''}">${boo ? 'COMB<span class="inf">∞</span>' : title ?? '🔥 COMBO!'}</b><small>${text}</small>`; document.body.appendChild(b); setTimeout(() => b.remove(), 1500);
+  const b = document.createElement('div'); b.className = 'combofx'; b.innerHTML = `<b class="${boo ? 'boo' : title ? 'syn' : ''}">${boo ? 'COMB<span class="inf">∞</span>' : title ?? '🔥 COMBO!'}</b><small>${text}</small>`; document.body.appendChild(b);
+  const t = b.querySelector<HTMLElement>('b.boo'), inf = t?.querySelector<HTMLElement>('.inf');
+  if (t && inf) { fitCap(t); const w = t.offsetWidth, l = inf.offsetLeft - t.offsetLeft; if (w > 0) inf.style.background = `linear-gradient(90deg, ${booAt(l / w)}, ${booAt((l + inf.offsetWidth) / w)})`; } // misure di layout (non toccate da scala e rotazione dell'animazione): il ∞ prosegue il gradiente delle lettere
+  setTimeout(() => b.remove(), 1500);
 }

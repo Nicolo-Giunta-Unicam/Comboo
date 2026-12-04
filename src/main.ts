@@ -8,7 +8,7 @@ import { CUSTOM } from './gamedata';
 import { ART, bodyImg, customImg, eqIcon, layerImg, layerZ, scarImg } from './art';
 import { tutActive, tutPatchCombat, tutPatchEnemy, tutStart, tutSync } from './tutorial';
 import { REGIONS, REGION_LIST, type Region } from './regions';
-import { banner, burst } from './fx';
+import { banner, burst, fitCap } from './fx';
 import { config as audioCfg, setMode, sfx, unlock } from './audio';
 import { setBackdrop } from './backdrop';
 import { clearRun, loadBest, loadRun, runScore, saveBest, saveRun } from './save';
@@ -84,7 +84,7 @@ const badge = (c: Combat, u: string) => { const m = MOVES[moveOf(u)], g = m.effe
 /** Misura l'altezza delle maiuscole del titolo con il font realmente usato e la passa al CSS (--capr, in em): serve a disegnare il simbolo ∞ alto quanto le lettere con qualunque font. */
 function fitLogo() {
   const lg = app.querySelector<HTMLElement>('.mlogo'); if (!lg) return;
-  try { const cs = getComputedStyle(lg), c = document.createElement('canvas').getContext('2d'); if (!c) return; c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const a = c.measureText('B').actualBoundingBoxAscent, fs = parseFloat(cs.fontSize); if (a > 0 && fs > 0) lg.style.setProperty('--capr', (a / fs).toFixed(3)); } catch { /* resta il valore di riserva del CSS */ }
+  fitCap(lg);
 }
 /** Sfondo a immagine dell'arena in corso: duel-<arena> durante il duello, menu-<arena> nelle altre schermate di quell'arena (store, storia, mazzo, abilità); nessuna in menu principale (anche con una partita salvata), creazione e mappa. */
 function syncBackdrop() { const arena = run && started && run.region && run.phase !== 'over' && !(run.phase === 'store' && run.needsMap) ? run.region : ''; setBackdrop(arena ? (run!.phase === 'combat' && started ? 'duel' : 'menu') : null, arena); }
