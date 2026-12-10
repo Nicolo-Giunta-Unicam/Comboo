@@ -112,7 +112,7 @@ test('carta misteriosa: prezzo ridotto, carta reale, rimborso 50% sul prezzo pag
   const g2 = r.gold; assert.equal(sellEquipment(r, id), null); assert.equal(r.gold, g2 + Math.floor(p * CONFIG.sellRatio));
 });
 test('carta misteriosa senza slot liberi: si paga, poi sostituisci o scarta (metà del valore)', () => {
-  const r = rich(), hid = r.offers.eq[2]!; Object.keys(EQUIPMENT).filter(e => e !== hid).slice(0, 4).forEach(e => assert.equal(buyEquipment(r, e), null));
+  const r = rich(), hid = r.offers.eq[2]!; Object.keys(EQUIPMENT).filter(e => e !== hid).slice(0, CONFIG.startSlots).forEach(e => assert.equal(buyEquipment(r, e), null));
   const g = r.gold; assert.equal(buyOfferEq(r, 2), null); assert.equal(r.pending!.id, hid); assert.equal(r.gold, g - r.offers.eqPrice); assert.ok(beginArena(r));
   const g2 = r.gold; assert.equal(resolvePending(r, 'discard'), null); assert.equal(r.gold, g2 + Math.floor(EQUIPMENT[hid].price * CONFIG.sellRatio)); assert.equal(r.pending, null);
   r.pending = { id: hid, paid: 10 }; const old = r.equipped[0]; assert.ok(resolvePending(r, 'replace', 'nope')); assert.equal(resolvePending(r, 'replace', old), null);
@@ -394,8 +394,8 @@ test('abilità: mazzo 25 → 30 → 35, mano +1 al terzo nodo del ramo, slot +1 
   const s0 = r.slots; for (const id of ['slot1', 'slot2', 'slot3']) assert.equal(buySkill(r, id), null); assert.equal(r.slots, s0 + 3);
   assert.equal(slotsOf(r), slotsFor(r.arena) + 3, 'gli slot dell\'albero restano dopo la vittoria');
 });
-test('slot: si parte da 4 e si guadagna uno slot a ogni arena', () => {
-  assert.equal(slotsFor(1), 4); assert.equal(slotsFor(2), 5); assert.equal(slotsFor(3), 6); assert.equal(CONFIG.maxDeck, 25);
+test('slot: si parte da 4 e si guadagna uno slot a ogni nuova isola', () => {
+  assert.deepEqual([1, 5, 6, 11, 26].map(slotsFor), [4, 4, 5, 6, 9]); assert.equal(CONFIG.maxDeck, 25);
 });
 test('abilità: percorsi alternativi — Riordina anche da Slot II, Recupera anche da Mazzo II', () => {
   const r = store(); r.virt = { honor: 100, fame: 100, ambition: 100 };

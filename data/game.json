@@ -4,7 +4,7 @@
     "startGold": 30,
     "startSlots": 4,
     "maxSlots": 15,
-    "slotEveryArenas": 1,
+    "slotEveryArenas": 5,
     "maxDeck": 25,
     "minDeck": 10,
     "sellRatio": 0.5,
