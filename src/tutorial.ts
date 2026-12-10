@@ -23,7 +23,7 @@ const STEPS: Step[] = [
   { t: '🔧 Slot e vendita', sel: '.eqline', x: `Ogni equipaggiamento occupa <b>1 slot</b> (all'inizio 4, fino a 15), dà bonus e sblocca <b>3 mosse</b>. Sotto la barra c'è la <b>zona vendita</b>: trascinaci un equipaggiamento per rivenderlo al 50%.` },
   { t: '🛍 Compra un potenziamento', sel: '.offers .card[data-drag="offer:eq:0"]', allow: '.offers .card[data-drag="offer:eq:0"]', to: '[data-zone="eqbar"]', until: () => R().equipped.includes('wraps'), x: `<b>Trascina</b> le Fasce da combattimento sulla barra degli equipaggiamenti (si illumina d'oro). Si compra solo trascinando.` },
   { t: '✨ Compra una mossa', sel: '.offers .card[data-drag="offer:mv:0"]', allow: '.offers .card[data-drag="offer:mv:0"]', pre: () => { R().offers.mv = ['wraps_a1', 'wraps_a0', null]; }, to: '[data-zone="deck"]', until: () => R().bought.includes('wraps_a1'), x: `Ora che hai le Fasce compaiono le loro mosse avanzate. Trascina <b>Adrenalina</b> (una carta <b>sinergia</b>, in viola) sul dorso del mazzo.` },
-  { t: `⚡ L'energia`, sel: '.energyrow', x: `Ogni carta costa <b>energia</b> (il numero nel cerchio giallo). Ne hai 3 per turno, fino a un massimo di 10.` },
+  { t: `⚡ L'energia`, sel: '.energyrow', x: `Ogni carta costa <b>energia</b> (il numero nel cerchio giallo). Ne hai 3 per turno, fino a un massimo di 10. Si parte da 3 e ne ricevi 1 in più a ogni turno, fino alla tua scorta; al primo turno il nemico è in guardia.` },
   { t: '⚡ Più energia', sel: '[data-a="buyEn"]', allow: '[data-a="buyEn"]', until: () => maxEnergy(R()) >= 4, x: `Compra <b>+1 energia</b>: ti servirà tra poco.` },
   { t: '➡ Alle abilità', sel: '.actbar .go', allow: '[data-a="next"]', until: () => ctx!.tab() === 'sk', x: `Premi Avanti per passare alle <b>Abilità</b>.` },
   { t: '🔓 Le abilità', sel: '.sktree', x: `Qui spendi le monete in un <b>albero di abilità</b>: tocca un nodo per leggerlo e comprarlo. Ci sono tre rami: <b>Mazzo</b> (più carte nel mazzo e in mano), <b>Tattica</b> (riprendere una carta dal campo, riordinare il campo, recuperare dagli scarti) ed <b>Equipaggiamento</b> (più slot). I collegamenti mostrano da quali nodi si arriva a quale: alcune tattiche si sbloccano anche passando da un altro ramo. Se le scelte della storia sono attive servono anche un minimo di Onore, Fama e Ambizione.` },
@@ -58,7 +58,7 @@ const STEPS: Step[] = [
 export function tutPatchCombat() {
   const r = R(), c = r.combat; if (!c || patched === c) return; patched = c;
   c.hand = ['base:jab:0', 'base:jab:1', 'base:jab:2', 'base:guard:5', 'buy:wraps_a1']; c.draw = ['eq:wraps:0', 'eq:wraps:1', 'base:focus:9', 'base:guard:7', 'base:jab:4', 'base:jab:3']; c.discard = [];
-  c.enemy.hp = c.enemy.maxHp = 22; c.energy = maxEnergy(r); c.field.def = []; r.hp = maxHp(r); // i bonus delle scelte non alterano la lezione
+  c.enemy.hp = c.enemy.maxHp = 22; c.energy = maxEnergy(r); c.field.def = []; c.foeField.def = []; r.hp = maxHp(r); // i bonus delle scelte non alterano la lezione
 }
 /** Turno nemico guidato: due attacchi (nessuna difesa o cura casuale). */
 export function tutPatchEnemy() {

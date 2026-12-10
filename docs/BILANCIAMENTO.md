@@ -1,5 +1,13 @@
 # Bilanciamento di Comboo — rapporto e modifiche
 
+## Revisione 3 — primo turno e difficoltà
+
+- **Energia:** parte da 3 e cresce di 1 a turno fino alla scorta (`config.energyRamp`). Al primo turno il nemico ha una guardia pari all'8% dei PV (`config.enemy.openGuard`).
+- **Modalità bilanciamento:** Impostazioni → ⚖️. Si correggono PV e attacco in gioco, si rigioca il duello e si esporta `game.json` (`src/tuning.ts`).
+- **Equipaggiamento nemico:** il bonus ai danni pesa il 40% (`config.enemy.gearDmg`) e vale per carta, non per ogni colpo (prima le mosse multiple lo moltiplicavano).
+- **Nemici:** `hpMul` e `atkMul` di tutti i 30 ricalibrati (bot esperto: 5-6 turni per duello, 8-10 contro i boss).
+- I moltiplicatori delle tabelle qui sotto sono superati: fanno fede quelli di `data/game.json`.
+
 ## Revisione 2 (richieste dell'autore)
 
 Dopo il primo giro di bilanciamento sono state applicate queste decisioni; il resto del documento descrive il lavoro di base e resta valido salvo dove indicato.

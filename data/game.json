@@ -40,7 +40,9 @@
       "playsEvery": 10,
       "playsMax": 5,
       "burstCap": 0.5,
-      "normalize": 1.1
+      "normalize": 1.1,
+      "openGuard": 0.08,
+      "gearDmg": 0.4
     },
     "reward": {
       "base": 15,
@@ -436,7 +438,11 @@
         "icon": "🔧",
         "name": "Equipaggiamento"
       }
-    ]
+    ],
+    "energyRamp": {
+      "start": 3,
+      "step": 1
+    }
   },
   "baseMoves": [
     {
@@ -3358,8 +3364,8 @@
           "name": "Sparring partner",
           "story": "La palestra di Gorin odora di sudore e linimento. «Prima di sognare, {nome}, impara a restare in piedi», borbotta il vecchio, e ti mette davanti lo sparring partner che ha fatto sputare sangue a tutti i suoi allievi.",
           "id": "boxing-1",
-          "hpMul": 0.79,
-          "atkMul": 0.89,
+          "hpMul": 1.08,
+          "atkMul": 0.84,
           "moves": [
             "direct",
             "direct",
@@ -3370,8 +3376,8 @@
           "name": "Pugile di strada",
           "story": "Dopo il primo round il tuo nome gira nei vicoli. Un pugile di strada, senza guanti né regole, ti aspetta dietro il locale: qui non esiste un gong che ti salvi.",
           "id": "boxing-2",
-          "hpMul": 1,
-          "atkMul": 1,
+          "hpMul": 1.64,
+          "atkMul": 0.7,
           "moves": [
             "flurry",
             "jab2",
@@ -3382,8 +3388,8 @@
           "name": "Campione regionale",
           "story": "Le cinture regionali si scoprono avare. Il campione in carica ti guarda dall'alto: per lui sei solo un ragazzino con troppa fame, e vuole farti pentire di essere salito sul ring.",
           "id": "boxing-3",
-          "hpMul": 0.86,
-          "atkMul": 0.93,
+          "hpMul": 1.48,
+          "atkMul": 0.73,
           "moves": [
             "heavy",
             "guard",
@@ -3395,8 +3401,8 @@
           "name": "Peso massimo",
           "story": "Ogni vittoria alza la posta. Il peso massimo entra scortato dal brusio del pubblico, mentre Gorin ti stringe le fasce in silenzio: «Non accettare il suo ritmo. Imponi il tuo».",
           "id": "boxing-4",
-          "hpMul": 1,
-          "atkMul": 1,
+          "hpMul": 1.57,
+          "atkMul": 1.05,
           "moves": [
             "heavy",
             "heavy",
@@ -3406,8 +3412,8 @@
         },
         {
           "name": "Leggenda del ring",
-          "hpMul": 1.03,
-          "atkMul": 1.03,
+          "hpMul": 2.31,
+          "atkMul": 0.78,
           "lore": "Un campione imbattuto da vent'anni: la sua guardia non ha mai ceduto.",
           "story": "Il palazzetto è pieno fino al soffitto. La Leggenda non perde da vent'anni, e Gorin lo sa: «Se la superi, {nome}, qualcuno ti noterà». Dalle gradinate, un uomo in nero annota il tuo nome su un taccuino.",
           "id": "boxing-5",
@@ -3443,8 +3449,8 @@
           "name": "Recluta cibernetica",
           "story": "L'uomo in nero ti porta oltre il mare, dove i pugni da soli non bastano. Un campo militare ti accoglie con il rumore dei motori, e la prima prova è una recluta con le braccia ancora fumanti d'officina.",
           "id": "battlefield-1",
-          "hpMul": 1,
-          "atkMul": 1,
+          "hpMul": 1.76,
+          "atkMul": 1.08,
           "moves": [
             "volley",
             "direct",
@@ -3455,8 +3461,8 @@
           "name": "Cecchino",
           "story": "Colpi secchi dalla cresta: il cecchino non si vede mai, ma tu sì. Capisci in fretta che qui sopravvive chi si muove prima del suono.",
           "id": "battlefield-2",
-          "hpMul": 1.07,
-          "atkMul": 1.03,
+          "hpMul": 1.81,
+          "atkMul": 1.04,
           "moves": [
             "rocket",
             "rocket",
@@ -3468,8 +3474,8 @@
           "name": "Soldato in esoscheletro",
           "story": "Gli armaioli ridono dei tuoi pugni nudi, poi smettono. Il soldato in esoscheletro avanza come una porta blindata, e ti costringe a scegliere: nuovi mezzi, o nuove idee.",
           "id": "battlefield-3",
-          "hpMul": 0.92,
-          "atkMul": 0.96,
+          "hpMul": 1.59,
+          "atkMul": 1.1,
           "moves": [
             "heavy",
             "bulwark",
@@ -3481,8 +3487,8 @@
           "name": "Mech da guerra",
           "story": "Il terreno trema. Un mech da guerra emerge dalla nebbia, guidato da qualcuno che ha smesso di sentire il dolore. Dal comando, in silenzio, valutano se sei degno dei loro segreti.",
           "id": "battlefield-4",
-          "hpMul": 1.01,
-          "atkMul": 1.01,
+          "hpMul": 1.78,
+          "atkMul": 0.93,
           "moves": [
             "volley",
             "volley",
@@ -3492,8 +3498,8 @@
         },
         {
           "name": "Generale corazzato",
-          "hpMul": 1.26,
-          "atkMul": 1.13,
+          "hpMul": 2.75,
+          "atkMul": 0.72,
           "lore": "Comanda l'esercito dall'interno di un'armatura meccanica: non conosce la resa.",
           "story": "Il generale ti aspetta nel cratere dell'ultimo bunker, chiuso in un'armatura che sembra respirare. «Hai imparato a usare gli strumenti, {nome}. Ora scopriamo se ne sei il padrone o lo schiavo».",
           "id": "battlefield-5",
@@ -3530,7 +3536,7 @@
           "name": "Predone",
           "story": "Il deserto non perdona: acqua per due giorni e nemmeno una mappa. Un predone ti segue da ore, certo che la sete farà il lavoro per lui. Si sbaglia.",
           "id": "desert-1",
-          "hpMul": 0.82,
+          "hpMul": 2.14,
           "atkMul": 0.91,
           "moves": [
             "direct",
@@ -3542,8 +3548,8 @@
           "name": "Scorpione gigante",
           "story": "Di notte la sabbia si muove. Lo scorpione gigante esce dalle dune e il tuo corpo risponde prima della mente, con una forza che non ricordavi di avere.",
           "id": "desert-2",
-          "hpMul": 0.7,
-          "atkMul": 0.84,
+          "hpMul": 1.94,
+          "atkMul": 0.93,
           "moves": [
             "sting",
             "sting",
@@ -3555,8 +3561,8 @@
           "name": "Mummia guerriera",
           "story": "Tra le rovine di un tempio sepolto, una guerriera avvolta in bende secolari ti sfida a un duello rituale. Ogni colpo che incassi ti rende più duro, e lei lo sa.",
           "id": "desert-3",
-          "hpMul": 0.7,
-          "atkMul": 0.85,
+          "hpMul": 1.79,
+          "atkMul": 0.91,
           "moves": [
             "drain",
             "heavy",
@@ -3570,8 +3576,8 @@
           "name": "Colosso di sabbia",
           "story": "La tempesta prende la forma di un gigante. Resistere non serve: il colosso crolla e si ricompone, e solo un colpo capace di spezzare la roccia può fermarlo.",
           "id": "desert-4",
-          "hpMul": 0.68,
-          "atkMul": 0.82,
+          "hpMul": 1.84,
+          "atkMul": 0.93,
           "moves": [
             "crush",
             "bulwark",
@@ -3584,8 +3590,8 @@
         },
         {
           "name": "Faraone solare",
-          "hpMul": 0.82,
-          "atkMul": 0.94,
+          "hpMul": 3.5,
+          "atkMul": 0.72,
           "lore": "Il sole stesso sembra inchinarsi a lui; la sabbia obbedisce a ogni suo gesto.",
           "story": "All'orizzonte una piramide brilla come un secondo sole. Il Faraone ti attende sul trono: «Hai attraversato il mio regno senza inchinarti. Mostrami di cosa è fatto il tuo corpo».",
           "id": "desert-5",
@@ -3622,8 +3628,8 @@
           "name": "Squalo corazzato",
           "story": "Il porto è un mosaico di relitti. Corri sulle assi galleggianti mentre uno squalo corazzato taglia la corrente: ormai sai che l'acqua non ti rallenta, ti ascolta.",
           "id": "ocean-1",
-          "hpMul": 0.87,
-          "atkMul": 0.94,
+          "hpMul": 1.4,
+          "atkMul": 0.96,
           "moves": [
             "bite",
             "heavy",
@@ -3634,8 +3640,8 @@
           "name": "Sirena sonica",
           "story": "Il suo canto spezza i vetri e ti fa vibrare le ossa. La sirena sonica ti sfida a inseguire un suono più veloce di te, e per la prima volta il tuo corpo ci riesce.",
           "id": "ocean-2",
-          "hpMul": 1.06,
-          "atkMul": 1.03,
+          "hpMul": 1.81,
+          "atkMul": 1.09,
           "moves": [
             "shock",
             "shock",
@@ -3647,8 +3653,8 @@
           "name": "Pirata dell'energia",
           "story": "Sul ponte di una nave volante, un pirata accumula tempesta nei pugni e ride: «Quelli come noi non combattono, scatenano». Capire il campo di battaglia è l'unico modo per stargli dietro.",
           "id": "ocean-3",
-          "hpMul": 1.03,
-          "atkMul": 1.01,
+          "hpMul": 1.81,
+          "atkMul": 1.08,
           "moves": [
             "rocket",
             "volley",
@@ -3659,8 +3665,8 @@
           "name": "Kraken",
           "story": "Le onde diventano braccia. Il kraken afferra la nave e, per respirare, devi trovare un varco tra i tentacoli: pensare in tre dimensioni, muoverti senza nessun appoggio.",
           "id": "ocean-4",
-          "hpMul": 0.9,
-          "atkMul": 0.95,
+          "hpMul": 1.63,
+          "atkMul": 0.86,
           "moves": [
             "flurry",
             "crush",
@@ -3670,8 +3676,8 @@
         },
         {
           "name": "Leviatano",
-          "hpMul": 0.98,
-          "atkMul": 1.01,
+          "hpMul": 2.36,
+          "atkMul": 0.71,
           "lore": "Una creatura antica che solleva maremoti con un solo battito di coda.",
           "story": "Sotto la superficie qualcosa respira come una montagna. Il Leviatano si solleva e il mare si piega attorno a lui: se lo fermi, la rotta verso la foresta sarà aperta.",
           "id": "ocean-5",
@@ -3707,8 +3713,8 @@
           "name": "Lupo mutante",
           "story": "Oltre la riva la foresta ti osserva. Il lupo mutante esce dagli alberi con occhi troppo intelligenti: non cerca cibo, vuole capire se sei una preda o un simile.",
           "id": "forest-1",
-          "hpMul": 0.62,
-          "atkMul": 0.8,
+          "hpMul": 1.51,
+          "atkMul": 0.77,
           "moves": [
             "bite",
             "jab2",
@@ -3719,8 +3725,8 @@
           "name": "Spirito della foresta",
           "story": "Tra i tronchi sussurra una voce che ti conosce. Lo spirito ti mostra ciò che potresti diventare, e le tue ferite iniziano a chiudersi da sole.",
           "id": "forest-2",
-          "hpMul": 0.64,
-          "atkMul": 0.81,
+          "hpMul": 1.01,
+          "atkMul": 0.72,
           "moves": [
             "regen",
             "drain",
@@ -3732,8 +3738,8 @@
           "name": "Treant antico",
           "story": "Un albero si alza e cammina. Il treant antico non ha rabbia, solo una pazienza millenaria: ogni tuo colpo lo risveglia un po' di più, ogni tua ferita ti cambia.",
           "id": "forest-3",
-          "hpMul": 0.6,
-          "atkMul": 0.79,
+          "hpMul": 0.81,
+          "atkMul": 0.58,
           "moves": [
             "crush",
             "regen",
@@ -3744,8 +3750,8 @@
           "name": "Cacciatore del frutto",
           "story": "Qualcuno ti segue da giorni: vuole il potere che porti dentro, nato da un frutto assaggiato per curiosità. Affrontare il cacciatore significa decidere che cosa sei diventato.",
           "id": "forest-4",
-          "hpMul": 0.75,
-          "atkMul": 0.87,
+          "hpMul": 1.21,
+          "atkMul": 0.71,
           "moves": [
             "sting",
             "rocket",
@@ -3755,8 +3761,8 @@
         },
         {
           "name": "Albero del mondo",
-          "hpMul": 0.86,
-          "atkMul": 0.95,
+          "hpMul": 1.45,
+          "atkMul": 0.44,
           "lore": "Radici che attraversano l'isola: ogni foglia è un occhio, ogni ramo un colpo.",
           "story": "Al cuore della foresta, radici grandi come fiumi stringono l'isola. L'Albero del mondo non parla: ti osserva con mille foglie-occhio, e capisci che solo un'evoluzione completa può attraversarlo.",
           "id": "forest-5",
@@ -3794,8 +3800,8 @@
           "name": "Salamandra celeste",
           "story": "Il vulcano non è una montagna ma una bocca. Una salamandra celeste danza nella lava e l'aria si fa così calda che il tuo respiro prende fuoco: la tua aura comincia a rispondere.",
           "id": "volcano-1",
-          "hpMul": 0.61,
-          "atkMul": 0.79,
+          "hpMul": 0.93,
+          "atkMul": 0.47,
           "moves": [
             "shock",
             "flurry",
@@ -3807,8 +3813,8 @@
           "name": "Golem di lava",
           "story": "La roccia si stacca dal pendio e cammina. Il golem di lava è stanco del mondo, e ogni suo passo lascia una crepa. Lo affronti sapendo che ormai i tuoi colpi spaccano il suolo.",
           "id": "volcano-2",
-          "hpMul": 0.7,
-          "atkMul": 0.85,
+          "hpMul": 0.67,
+          "atkMul": 0.47,
           "moves": [
             "crush",
             "bulwark",
@@ -3819,8 +3825,8 @@
           "name": "Demone ardente",
           "story": "Un demone ardente ti riconosce: «Sei quello che sale». Non vuole fermarti, vuole sapere fino a dove puoi spingerti prima di bruciare.",
           "id": "volcano-3",
-          "hpMul": 1,
-          "atkMul": 1,
+          "hpMul": 0.77,
+          "atkMul": 0.4,
           "moves": [
             "cata",
             "drain",
@@ -3832,8 +3838,8 @@
           "name": "Drago cataclismico",
           "story": "Il cielo si oscura. Il drago cataclismico apre le ali e la cenere cade come pioggia: davanti a un essere così, o diventi qualcosa di più, o ti arrendi.",
           "id": "volcano-4",
-          "hpMul": 0.86,
-          "atkMul": 0.93,
+          "hpMul": 0.89,
+          "atkMul": 0.57,
           "moves": [
             "cata",
             "rocket",
@@ -3843,8 +3849,8 @@
         },
         {
           "name": "Titano del magma",
-          "hpMul": 0.82,
-          "atkMul": 0.92,
+          "hpMul": 1.09,
+          "atkMul": 0.4,
           "lore": "Un gigante nato dal cuore del vulcano: ogni suo passo fa tremare il mondo.",
           "story": "In cima al cratere il Titano ti aspetta, nato dal cuore del mondo. Alle tue spalle, il mare e tutti i volti incontrati. «Il tuo viaggio finisce qui, {nome}, o inizia davvero», dice.",
           "id": "volcano-5",

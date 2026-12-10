@@ -4,6 +4,9 @@ import { slotsFor } from '../src/engine';
 import { actionOn, buySkill, skillErr, hasSkill, maxDeckOf, maxHandOf, slotsOf, finishRun, recallCard, moveCard, moveErr, retrieveCard, dismissIntro, shieldsOf, moveCardTo, moveToErr } from '../src/engine'; import type { ActionId } from '../src/engine';
 import { EQUIPMENT, MOVES, STYLES } from '../src/data'; import { REGIONS } from '../src/regions'; import { CONFIG } from '../src/config'; import { saveRun, loadRun, SAVE_KEY, loadBest, saveBest, runScore, type KV } from '../src/save';
 const kv = (): KV & { m: Map<string, string> } => { const m = new Map<string, string>(); return { m, getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: k => void m.delete(k) }; };
+// Le regole di base si verificano senza vantaggio/svantaggio del primo turno (che ha un test dedicato in fondo).
+const FIRST = { turn: (CONFIG as any).energyRamp, guard: (CONFIG.enemy as any).openGuard };
+(CONFIG as any).energyRamp = undefined; (CONFIG.enemy as any).openGuard = 0;
 const settle = (r: Run) => { const c = r.combat!; for (let i = 0; i < 10 && c.phase === 'resolve'; i++) enemyStep(r); };
 const rich = (): Run => { const r = newRun(1); r.gold = 9999; return r; };
 test('vittoria: nemico a 0 PV -> store, oro e arena avanzano', () => {
@@ -451,4 +454,13 @@ test('riprendi in mano: la carta rientra nel punto della mano scelto', () => {
   const back = (at?: number) => { c.hand = ['base:guard:1', 'base:guard:2', 'base:guard:3', 'base:jab:0']; playCard(r, 'base:jab:0'); c.act = {}; assert.equal(recallCard(r, c.field.off.at(-1)!.id!, at), null); return c.hand.slice(); };
   assert.deepEqual(back(), ['base:guard:1', 'base:guard:2', 'base:guard:3', 'base:jab:0']); assert.deepEqual(back(0), ['base:jab:0', 'base:guard:1', 'base:guard:2', 'base:guard:3']);
   assert.deepEqual(back(2), ['base:guard:1', 'base:guard:2', 'base:jab:0', 'base:guard:3']); assert.deepEqual(back(99), ['base:guard:1', 'base:guard:2', 'base:guard:3', 'base:jab:0']);
+});
+
+test('primo turno: energia da 3 che cresce di 1, nemico in guardia al turno 1', () => {
+  (CONFIG as any).energyRamp = FIRST.turn; (CONFIG.enemy as any).openGuard = FIRST.guard;
+  const r = rich(); while (maxEnergy(r) < CONFIG.maxEnergy) buyEnergy(r); beginArena(r); const c = r.combat!;
+  assert.equal(c.energy, 3); assert.equal(c.foeField.def[0].block, Math.round(c.enemy.maxHp * FIRST.guard));
+  endTurn(r); for (let i = 0; i < 40 && c.phase !== 'player'; i++) enemyStep(r);
+  assert.equal(c.turn, 2); assert.equal(c.energy, 4); assert.ok(!c.foeField.def.some(p => p.name === 'Guardia iniziale'));
+  (CONFIG as any).energyRamp = undefined; (CONFIG.enemy as any).openGuard = 0;
 });

@@ -1,6 +1,7 @@
 import { CONFIG } from './config';
 import { CHOICES, ENEMY_MOVES, EQUIPMENT, MOVES, STYLES, moveOf, type Move, type Cat, type CatOrAny, type ChoiceEv, type ChoiceFx, type ChoiceOpt, EPILOGUES, VIRTUES, type Cond, type PerkFx, type VirtId, type VirtMap, type Scale, type TrigOn, type Trigger } from './data';
 import { REGION_LIST, REGIONS } from './regions';
+import { tuned } from './tuning';
 import { defeatOutcome, movesRetainedAfterRemoval } from './policies';
 export type Phase = 'store' | 'combat' | 'over';
 export type Err = string | null;
@@ -197,8 +198,8 @@ export const enemyGear = (a: number, region?: string): string[] => {
 };
 export function enemyFor(a: number, region?: string, match = 0): Enemy {
   const E = CONFIG.enemy, rg = REGIONS[region ?? ''], en = rg ? rg.enemies[match % rg.enemies.length] : undefined, gear = enemyGear(a, region);
-  const hp = Math.round(E.hpBase * E.hpGrowth ** (a - 1) * (en?.hpMul ?? 1)) + gear.reduce((s, g) => s + (EQUIPMENT[g].bonus.maxHp ?? 0), 0);
-  return { name: en ? en.name : `Avversario ${a}`, ...(rg ? { art: rg.id } : {}), ...(en?.id ? { id: en.id } : {}), tier: rg ? rg.level : 'Umano', hp, maxHp: hp, block: 0, gear, atk: Math.round(E.atkBase * E.atkGrowth ** (a - 1) * (en?.atkMul ?? 1)) };
+  const hp = Math.round(E.hpBase * E.hpGrowth ** (a - 1) * (tuned(en?.id)?.hp ?? en?.hpMul ?? 1)) + gear.reduce((s, g) => s + (EQUIPMENT[g].bonus.maxHp ?? 0), 0);
+  return { name: en ? en.name : `Avversario ${a}`, ...(rg ? { art: rg.id } : {}), ...(en?.id ? { id: en.id } : {}), tier: rg ? rg.level : 'Umano', hp, maxHp: hp, block: 0, gear, atk: Math.round(E.atkBase * E.atkGrowth ** (a - 1) * (tuned(en?.id)?.atk ?? en?.atkMul ?? 1)) };
 }
 // ---- Mazzo ----
 function sanitize(r: Run) { const own = new Set(ownedCards(r).map(c => c.uid)); r.deck = r.deck.filter(u => own.has(u)).slice(0, maxDeckOf(r)); }
@@ -246,7 +247,7 @@ export function beginArena(r: Run): Err {
   if (r.deck.length < CONFIG.minDeck) return `Servono almeno ${CONFIG.minDeck} carte nel mazzo.`;
   r.hp = Math.max(1, startHp(r) + (r.boon?.hp ?? 0) + (scaledFx(r, perkFx(r)).hp ?? 0)); r.wounded = false;
   r.combat = { enemy: enemyFor(r.arena, r.region ?? undefined, wins(r, r.region ?? '') % CONFIG.matchesPerIsland), block: 0, draw: shuffle(r, r.deck), hand: [], discard: [], energy: 0, turn: 0, field: { off: [], def: [] }, foeField: { off: [], def: [] }, played: {}, prev: null, combo: '', phase: 'player', seq: 0, fresh: 0, ev: null, queue: [], last: null, log: ['Lo scontro ha inizio!'] };
-  r.phase = 'combat'; r.msg = ''; startTurn(r); applyBoon(r); return null;
+  r.phase = 'combat'; r.msg = ''; startTurn(r); applyBoon(r); openGuard(r.combat); return null;
 }
 /** Applica (e consuma) i bonus/malus di una scelta di capitolo all'inizio del duello. */
 function applyBoon(r: Run) {
@@ -341,7 +342,17 @@ function boostFor(r: Run, c: Combat, cat?: Cat, consume = true): number { // ris
   });
   return sum;
 }
-function startTurn(r: Run) { const c = r.combat!; c.turn++; const comboBonus = (c.mods?.combos ?? 0) > 0 ? CONFIG.comboDraw : 0; /* almeno una combo nel turno concluso: +carte in questo */ c.field.def = decay(c, c.field.def); c.block = 0; c.combo = ''; c.played = {}; c.prev = null; c.mods = { off: 0, bypass: false, freeNext: false, dupNext: false, combos: 0 }; c.cardCost = {}; c.pu = {}; c.act = {}; delete c.lastUid; c.pick = null; c.lastBy = { off: null, def: null }; c.runs = { off: 0, def: 0 }; c.chains = { off: 0, def: 0 }; c.ev = null; c.energy = maxEnergy(r); c.phase = 'player'; c.foeDealt = 0; drawCards(c, r, c.turn === 1 ? CONFIG.startHand : Math.max(CONFIG.drawPerTurn, CONFIG.handTarget - c.hand.length) + comboBonus); fireAll(r, c, 'turnStart'); foeDownCheck(c); }
+/** Energia del turno: parte da config.energyRamp.start e cresce di step a ogni turno, fino alla scorta massima. */
+export function turnEnergy(r: Run, turn: number): number {
+  const full = maxEnergy(r), f = (CONFIG as unknown as { energyRamp?: { start: number; step: number } }).energyRamp;
+  return f ? Math.min(full, f.start + f.step * (turn - 1)) : full;
+}
+/** Il nemico parte in guardia: uno scudo (config.enemy.openGuard, quota dei suoi PV massimi) che dura solo per il tuo primo turno. */
+function openGuard(c: Combat) {
+  const k = (CONFIG.enemy as unknown as { openGuard?: number }).openGuard ?? 0, block = Math.round(c.enemy.maxHp * k); if (block <= 0) return;
+  c.foeField.def.push({ uid: '', name: 'Guardia iniziale', icon: '🛡️', src: 'enemy:guard', dmg: 0, hits: 1, block, ttl: 1, id: ++c.seq });
+}
+function startTurn(r: Run) { const c = r.combat!; c.turn++; const comboBonus = (c.mods?.combos ?? 0) > 0 ? CONFIG.comboDraw : 0; /* almeno una combo nel turno concluso: +carte in questo */ c.field.def = decay(c, c.field.def); c.block = 0; c.combo = ''; c.played = {}; c.prev = null; c.mods = { off: 0, bypass: false, freeNext: false, dupNext: false, combos: 0 }; c.cardCost = {}; c.pu = {}; c.act = {}; delete c.lastUid; c.pick = null; c.lastBy = { off: null, def: null }; c.runs = { off: 0, def: 0 }; c.chains = { off: 0, def: 0 }; c.ev = null; c.energy = turnEnergy(r, c.turn); c.phase = 'player'; c.foeDealt = 0; drawCards(c, r, c.turn === 1 ? CONFIG.startHand : Math.max(CONFIG.drawPerTurn, CONFIG.handTarget - c.hand.length) + comboBonus); fireAll(r, c, 'turnStart'); foeDownCheck(c); }
 /** Scudi attivi del giocatore: guardia delle carte offensive del turno + difese schierate. */
 export const shieldsOf = (c: Combat) => c.block + c.field.def.reduce((s, p) => s + p.block, 0);
 /** Le carte "Scudo d'assalto" già schierate seguono gli scudi attivi (se ne giochi altri dopo, il loro danno cresce). */
@@ -559,7 +570,7 @@ function prepareEnemy(r: Run, c: Combat) {
   const E = CONFIG.enemy, n = Math.min(E.playsMax, E.playsBase + Math.floor((r.arena - 1) / E.playsEvery)), base = c.enemy.atk * E.cardMult;
   const avg = pool.reduce((s, m) => s + (m.dmg ?? 0) * (m.hits ?? 1), 0) / pool.length, norm = E.normalize && avg > 0 ? E.normalize / avg : 1; // normalizza: ogni isola infligge in media gli stessi danni per carta, a prescindere dal suo mazzo di mosse
   const k = (x?: number) => x ? Math.max(1, Math.round(base * x)) : 0, kd = (x?: number) => x ? Math.max(1, Math.round(base * norm * x)) : 0, gb = (c.enemy.gear ?? []).reduce((s, g) => s + (EQUIPMENT[g].bonus.dmg ?? 0), 0);
-  c.queue = Array.from({ length: n }, () => { const m = pool[Math.floor(rand(r) * pool.length)]; return { id: m.id, name: m.name, icon: m.icon, dmg: m.dmg ? kd(m.dmg) + gb : 0, hits: m.hits ?? 1, block: k(m.block), heal: k(m.heal), dur: m.dur ?? 1 }; });
+  c.queue = Array.from({ length: n }, () => { const m = pool[Math.floor(rand(r) * pool.length)]; return { id: m.id, name: m.name, icon: m.icon, dmg: m.dmg ? kd(m.dmg) + Math.round(gb * ((E as unknown as { gearDmg?: number }).gearDmg ?? 1) / (m.hits ?? 1)) : 0 /* il bonus degli equipaggiamenti vale per carta, non per ogni colpo */, hits: m.hits ?? 1, block: k(m.block), heal: k(m.heal), dur: m.dur ?? 1 }; });
   c.phase = 'enemy'; c.ev = null; c.last = null; c.log.push('Turno avversario!');
 }
 /** Un passo del turno nemico: prima schiera UNA carta per volta, poi risolve un attacco per volta; infine inizia il tuo turno. */
