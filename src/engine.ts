@@ -414,19 +414,30 @@ export function playCard(r: Run, uid: string): Err {
 }
 /** Mazzo esaurito: per CONFIG.discardDrawCost energia gli scarti vengono rimescolati nel mazzo e si pesca 1 carta. */
 /** Stato di una carta in mano, senza modificare nulla: giocabile ora? potenziata (combo, concatenazione, passiva, "per ogni carta", sinergie)? */
-export function cardInfo(r: Run, uid: string): { playable: boolean; boosted: boolean } {
-  const c = r.combat; if (r.phase !== 'combat' || !c || c.phase !== 'player' || c.pick?.length || !c.hand.includes(uid)) return { playable: false, boosted: false };
+const done = (playable: boolean, why: string[]) => ({ playable, boosted: playable && why.length > 0, why: playable ? why : [] });
+export function cardInfo(r: Run, uid: string): { playable: boolean; boosted: boolean; why: string[] } {
+  const c = r.combat; if (r.phase !== 'combat' || !c || c.phase !== 'player' || c.pick?.length || !c.hand.includes(uid)) return { playable: false, boosted: false, why: [] };
   const mods = modsOf(c), morphed = mods.morph ? morphTarget(r) : null, m = morphed ?? MOVES[moveOf(uid)], f = m.effect, S = f.syn, cost = effCost(c, uid);
   const off = !!f.dmg || !!f.scale?.dmg || S?.k === 'momentum' || S?.k === 'shieldAtk', instant = !!S && S.k !== 'momentum' && S.k !== 'flow' && S.k !== 'shieldAtk';
   let playable = c.energy >= cost;
   if (f.flee) { const q = f.req ?? {}; if ((q.hpBelow !== undefined && r.hp / maxHp(r) >= q.hpBelow) || (q.minTurn !== undefined && c.turn < q.minTurn)) playable = false; }
   else if (instant) { if ((S!.k === 'clone' && !c.lastUid) || (S!.k === 'scout' && !c.draw.length) || (S!.k === 'autoplay' && !c.draw.length)) playable = false; }
   else if ((off ? c.field.off : c.field.def).length >= CONFIG.rowSize) playable = false;
-  if (f.flee || instant) return { playable, boosted: playable && (cost < m.cost) };
+  const why: string[] = [], base = m.cost;
+  if (cost < base) why.push(`⚡ Costo ridotto: ${cost} invece di ${base}`);
+  if (f.flee || instant) return done(playable, why);
   const g: 'off' | 'def' = off ? 'off' : 'def', fg: 'off' | 'def' = f.link ? (MOVES[f.link.from]?.effect.dmg ? 'off' : 'def') : g, L = c.lastBy ?? { off: null, def: null }, R = c.runs ?? { off: 0, def: 0 };
   const pct = CONFIG.combo.same[Math.min(L[g] === m.id ? R[g] + 1 : 1, CONFIG.combo.max) - 1] ?? 0, lk = !!f.link && L[fg] === f.link.from, sc = f.scale, sn = sc ? countCat(c, sc, uid) : 0, bst = boostFor(r, c, m.cat, false);
-  const boosted = pct > 0 || lk || (!!sc && sn > 0 && !!(sc.dmg || sc.block || sc.draw || sc.energy || sc.heal)) || (bst > 0 && (off || !!f.block || !!sc?.block)) || (off && (mods.off > 0 || !!mods.bypass)) || !!mods.dupNext || cost < m.cost || (!!f.emptyHeal && !c.draw.length);
-  return { playable, boosted: playable && boosted };
+  const gain = (x: { dmg?: number; block?: number; draw?: number; energy?: number; heal?: number }, k = 1) => [x.dmg && `+${x.dmg * k} danni`, x.block && `+${x.block * k} scudo`, x.draw && `pesca +${x.draw * k}`, x.energy && `+${x.energy * k} energia`, x.heal && `+${x.heal * k} cura`].filter(Boolean).join(', ');
+  if (pct > 0) why.push(`🔥 Combo: +${Math.round(pct * 100)}% a questa carta`);
+  if (lk) why.push(`🔗 Concatenazione da ${MOVES[f.link!.from].name}: ${gain(f.link!)}`);
+  if (sc && sn > 0 && gain(sc)) why.push(`✦ Carte già in gioco (${sn}): ${gain(sc, sn)}`);
+  if (bst > 0 && (off || !!f.block || !!sc?.block)) why.push(off ? `🥋 Passiva: +${bst} danni` : `🥋 Passiva: +${bst} scudo`);
+  if (off && mods.off > 0) why.push(`⚔️ Bonus del turno: +${mods.off} danni`);
+  if (off && mods.bypass) why.push('🎯 Ignora gli scudi nemici');
+  if (mods.dupNext) why.push('👥 Schierata due volte');
+  if (f.emptyHeal && !c.draw.length) why.push('💖 Mazzo finito: cura completa');
+  return done(playable, why);
 }
 /** God mode: aggiunge qualsiasi carta al mazzo, gratis (una copia per carta; si può rivendere a 0). */
 export function godGiveCard(r: Run, id: string): Err {

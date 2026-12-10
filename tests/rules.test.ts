@@ -303,9 +303,9 @@ test('danni diretti che abbattono il nemico: vittoria alla prima risoluzione', (
 import { cardInfo, godGiveCard } from '../src/engine';
 test('carte in mano: giocabile (energia) e potenziata (combo, passiva, "per ogni carta", sinergie)', () => {
   const { r, c } = arena(['base:jab:0', 'base:jab:1', 'base:guard:2', 'buy:blade_a2', 'buy:wraps_a3'], ['blade_a2', 'wraps_a3'], ['blade']);
-  assert.deepEqual(cardInfo(r, 'base:guard:2'), { playable: true, boosted: false }); // nessun bonus
+  assert.deepEqual(cardInfo(r, 'base:guard:2'), { playable: true, boosted: false, why: [] }); // nessun bonus
   assert.equal(cardInfo(r, 'buy:blade_a2').boosted, true); // passiva dell'equipaggiamento: +1 alle Lame
-  c.energy = 0; assert.deepEqual(cardInfo(r, 'base:guard:2'), { playable: false, boosted: false }); c.energy = 10; // energia insufficiente
+  c.energy = 0; assert.deepEqual(cardInfo(r, 'base:guard:2'), { playable: false, boosted: false, why: [] }); c.energy = 10; // energia insufficiente
   assert.equal(cardInfo(r, 'base:jab:0').boosted, false); playCard(r, 'base:jab:0'); assert.equal(cardInfo(r, 'base:jab:1').boosted, true); // stessa carta di seguito = combo
   assert.equal(cardInfo(r, 'buy:wraps_a3').boosted, true); // "per ogni carta Corpo a corpo giocata nel turno": ne è stata giocata una
   assert.equal(cardInfo(r, 'nessuna').playable, false);
