@@ -2,7 +2,8 @@
 // Le correzioni (valori assoluti di hpMul/atkMul) restano in questo browser finché non le azzeri.
 import { RAW } from './gamedata';
 import type { Run } from './engine';
-const KEY = 'comboo.tuning.v1', SNAP = 'comboo.tuning.snap', MODE = 'comboo.tuning.on';
+import { scoped } from './scope';
+const KEY = scoped('comboo.tuning.v1'), SNAP = scoped('comboo.tuning.snap'), MODE = 'comboo.tuning.on';
 type Over = { hp: number; atk: number };
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage non disponibile */ } };

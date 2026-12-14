@@ -1,5 +1,8 @@
 // Immagini vettoriali incorporate (data URI): sostituiscono le emoji. Sostituibili con asset definitivi.
-import { ASSETS } from './assets.generated';
+import { ASSETS as BASE_ASSETS } from './assets.generated';
+import { SCENARIO } from './scope';
+/** Con uno scenario attivo si usano solo le sue immagini (non quelle del gioco base, che avrebbero id diversi o in conflitto). */
+const ASSETS: Record<string, string> = SCENARIO ? SCENARIO.assets : BASE_ASSETS;
 const mk = (b: string) => `<img class="ic" alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${b}</svg>`)}">`;
 const kind = {
   atk: mk('<circle cx="32" cy="32" r="22" fill="#ff7a45"/><path d="M32 4l7 16 17-6-9 15 16 7-17 2 3 17-15-11-15 11 3-17-17-2 16-7-9-15 17 6z" fill="#ffd77a"/><circle cx="32" cy="32" r="9" fill="#fff"/>'),
@@ -75,7 +78,7 @@ ov(ART.avatar, 'avatar-'); ov(ART.eq, 'eq-'); ov(ART.kind, 'kind-'); ov(ART.regi
 // le icone delle carte nemiche usano le immagini dei tipi (aggiornate se personalizzate)
 ART.emoji = { '👊': ART.kind.atk, '💢': ART.kind.atk, '🛡️': ART.kind.def, '🌪️': ART.kind.atk, '🩸': ART.kind.utl };
 /** Icona di un equipaggiamento: immagine personalizzata `eq-<id>`, altrimenti quella provvisoria, altrimenti quella del suo tipo. */
-export const eqIcon = (id: string, kind?: string): string => custom('eq-' + id) ?? ART.eq[id] ?? (ART as unknown as { eqKind: Record<string, string> }).eqKind[kind ?? 'gear'] ?? (ART as unknown as { eqKind: Record<string, string> }).eqKind.gear;
+export const eqIcon = (id: string, kind?: string): string => custom('eq-' + id) ?? (SCENARIO ? undefined : ART.eq[id]) ?? (ART as unknown as { eqKind: Record<string, string> }).eqKind[kind ?? 'gear'] ?? (ART as unknown as { eqKind: Record<string, string> }).eqKind.gear;
 
 /** Immagine personalizzata (assets/<chiave>.*) oppure undefined: usata per nemici singoli, singole carte e stili. */
 export const customImg = custom;

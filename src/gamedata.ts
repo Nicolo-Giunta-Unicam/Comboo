@@ -2,12 +2,14 @@
 // I testi nella lingua base (italiano) stanno nei campi; le traduzioni in game.json → "i18n": { "en": { "move.jab.name": "Jab", … } }.
 import BASE from '../data/game.json';
 import { LANG } from './i18n';
+import { SCENARIO, scoped } from './scope';
 export type GameData = Omit<typeof BASE, 'i18n'> & { baseLang?: string; i18n?: Record<string, Record<string, string>> };
-export const CUSTOM_KEY = 'comboo.customdata.v1';
+export const CUSTOM_KEY = scoped('comboo.customdata.v1');
 const store = (): Storage | null => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } };
 function loadCustom(): GameData | null { try { const raw = store()?.getItem(CUSTOM_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 /** Dati inclusi nel gioco (game.json) e dati personalizzati dall'Editor (se attivati). */
-export const BUNDLED = BASE as unknown as GameData, CUSTOM = loadCustom();
+/** Dati del gioco base oppure, con uno scenario attivo, quelli dello scenario. */
+export const BUNDLED = (SCENARIO ? SCENARIO.game : BASE) as unknown as GameData, CUSTOM = loadCustom();
 /** Dati sorgente (lingua base + traduzioni), usati anche dall'Editor. */
 export const RAW: GameData = CUSTOM ?? BUNDLED;
 export const BASE_LANG = RAW.baseLang ?? 'it';

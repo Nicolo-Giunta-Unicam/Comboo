@@ -1,7 +1,8 @@
 import { EQUIPMENT, MOVES } from './data';
 import { genOffers, type Run } from './engine';
+import { scoped } from './scope';
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
-export const SAVE_KEY = 'cardrogue.run.v2';
+export const SAVE_KEY = scoped('cardrogue.run.v2');
 export const saveRun = (r: Run, kv: KV) => { try { kv.setItem(SAVE_KEY, JSON.stringify(r)); } catch { /* storage pieno/non disponibile */ } };
 export const clearRun = (kv: KV) => kv.removeItem(SAVE_KEY);
 export function loadRun(kv: KV): Run | null {
@@ -17,7 +18,7 @@ export function loadRun(kv: KV): Run | null {
 }
 
 /** Punteggio migliore: si salva solo il più alto, con lo stesso meccanismo (e lo stesso storage) della run in corso. */
-export const BEST_KEY = 'cardrogue.best.v1';
+export const BEST_KEY = scoped('cardrogue.best.v1');
 /** Punteggio di una run = arene superate. */
 export const runScore = (r: Run) => Math.max(0, r.arena - 1);
 export function loadBest(kv: KV): number { try { const n = Number(JSON.parse(kv.getItem(BEST_KEY) ?? '0')); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; } catch { return 0; } }

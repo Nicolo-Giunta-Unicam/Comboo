@@ -1,7 +1,9 @@
 // Sfondo a immagine per arena. Sta SOTTO particelle ed effetti: #bgimg ha z-index -2, mentre #depth (polvere, sfere di luce) e gli effetti del menu stanno a -1.
 // I file si mettono in assets/backgrounds/: menu-<arena>.* (store, storia, mazzo, abilità) e duel-<arena>.* (duelli), con <arena> = boxing, battlefield, desert, ocean, forest, volcano.
 // Se un file non c'è non cambia nulla: resta lo sfondo di sempre. L'immagine è semitrasparente (--bgop in index.html, default 0.25): lascia risaltare i colori del tema dell'arena che stanno sotto. Il cambio di immagine avviene con una dissolvenza.
-import { BACKGROUNDS } from './assets.generated';
+import { BACKGROUNDS as BASE_BG } from './assets.generated';
+import { SCENARIO } from './scope';
+const BACKGROUNDS: Record<string, string> = SCENARIO ? SCENARIO.assets : BASE_BG; // nello scenario gli sfondi sono immagini incorporate: chiavi menu-<isola> e duel-<isola>
 const layers: HTMLElement[] = [], loaded = new Map<string, Promise<boolean>>(); let cur = '', front = 0, token = 0;
 function mount() { if (layers.length) return; const box = document.createElement('div'); box.id = 'bgimg'; for (let i = 0; i < 2; i++) { const l = document.createElement('i'); box.appendChild(l); layers.push(l); } document.body.prepend(box); }
 const preload = (url: string) => { let p = loaded.get(url); if (!p) { p = new Promise<boolean>(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = url; }); loaded.set(url, p); } return p; };
