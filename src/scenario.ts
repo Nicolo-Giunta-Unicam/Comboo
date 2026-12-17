@@ -1,6 +1,7 @@
 // Scenari scaricabili: un unico file .comboo.json con dati di gioco (stesso schema di data/game.json) e immagini incorporate (data URI).
 // Qui: formato, validazione, pulizia dei testi (i testi finiscono in template HTML) e archivio IndexedDB degli scenari installati.
 // NB: da qui NON si importano valori da scope.ts: boot.ts importa questo file prima di impostare lo scenario attivo, e scope.ts lo legge una sola volta, alla prima importazione.
+import { t } from './i18n';
 import type { ScenarioMeta } from './scope';
 const ACTIVE_KEY = 'comboo.scenario.v1';
 export const FORMAT = 'comboo-scenario', FORMAT_VERSION = 1;
@@ -21,31 +22,31 @@ export function sanitizeTexts<T>(v: T): T {
 export function svgIsSafe(text: string): boolean { return !/<\s*(script|foreignObject|iframe|object|embed)|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["']?\s*(?:https?:|\/\/|data:text)|@import|url\(\s*["']?\s*https?:/i.test(text); }
 function decodeSvg(uri: string): string { const body = uri.slice(uri.indexOf(',') + 1); try { return /;base64,/i.test(uri.slice(0, 80)) ? atob(body) : decodeURIComponent(body); } catch { return '<script>'; } }
 
-/** Controlla un file importato. Restituisce l'elenco degli errori (vuoto = valido). */
+/** Controlla un file importato. Restituisce l'elenco degli errori, già nella lingua dell'interfaccia (vuoto = valido). */
 export function validateScenario(j: unknown): string[] {
   const err: string[] = [], o = j as Partial<ScenarioFile> | null;
-  if (!o || typeof o !== 'object') return ['Il file non è un oggetto JSON.'];
-  if (o.format !== FORMAT) return ['Non è un file scenario di Comboo (manca "format": "comboo-scenario").'];
-  if (!Number.isFinite(o.formatVersion) || o.formatVersion! > FORMAT_VERSION) err.push(`Formato ${o.formatVersion} non supportato da questa versione del gioco.`);
-  const m = o.meta; if (!m || !ID.test(m.id ?? '')) err.push('meta.id mancante o non valido (3-40 caratteri: a-z, 0-9, - e _).');
-  if (!m || typeof m.name !== 'string' || !m.name.trim() || m.name.length > 60) err.push('meta.name mancante o troppo lungo.');
-  const g = o.game; if (!g || typeof g !== 'object') err.push('game mancante.'); else {
-    for (const k of REQUIRED) if (!(k in g)) err.push(`game.${k} mancante.`);
+  if (!o || typeof o !== 'object') return [t('Il file non è un oggetto JSON.')];
+  if (o.format !== FORMAT) return [t('Non è un file scenario di Comboo (manca "format": "comboo-scenario").')];
+  if (!Number.isFinite(o.formatVersion) || o.formatVersion! > FORMAT_VERSION) err.push(t('Formato {0} non supportato da questa versione del gioco.', String(o.formatVersion)));
+  const m = o.meta; if (!m || !ID.test(m.id ?? '')) err.push(t('meta.id mancante o non valido (3-40 caratteri: a-z, 0-9, - e _).'));
+  if (!m || typeof m.name !== 'string' || !m.name.trim() || m.name.length > 60) err.push(t('meta.name mancante o troppo lungo.'));
+  const g = o.game; if (!g || typeof g !== 'object') err.push(t('game mancante.')); else {
+    for (const k of REQUIRED) if (!(k in g)) err.push(t('game.{0} mancante.', k));
     const regions = (g as { regions?: { id?: string; enemies?: { id?: string }[] }[] }).regions;
-    if (Array.isArray(regions)) { if (!regions.length) err.push('game.regions è vuoto.'); regions.forEach((r, i) => { if (!GAME_ID.test(r?.id ?? '')) err.push(`regions[${i}].id non valido.`); (r?.enemies ?? []).forEach((e, k) => { if (!GAME_ID.test(e?.id ?? '')) err.push(`regions[${i}].enemies[${k}].id non valido.`); }); }); }
-    for (const k of ['baseMoves', 'equipment', 'enemyMoves', 'styles']) for (const [i, x] of ((g as Record<string, { id?: string }[]>)[k] ?? []).entries()) if (!GAME_ID.test(x?.id ?? '')) err.push(`${k}[${i}].id non valido.`);
+    if (Array.isArray(regions)) { if (!regions.length) err.push(t('game.regions è vuoto.')); regions.forEach((r, i) => { if (!GAME_ID.test(r?.id ?? '')) err.push(t('regions[{0}].id non valido.', i)); (r?.enemies ?? []).forEach((e, k) => { if (!GAME_ID.test(e?.id ?? '')) err.push(t('regions[{0}].enemies[{1}].id non valido.', i, k)); }); }); }
+    for (const k of ['baseMoves', 'equipment', 'enemyMoves', 'styles']) for (const [i, x] of ((g as Record<string, { id?: string }[]>)[k] ?? []).entries()) if (!GAME_ID.test(x?.id ?? '')) err.push(t('{0}[{1}].id non valido.', k, i));
   }
   const a = o.assets ?? {}; let total = 0; const keys = Object.keys(a);
-  if (keys.length > LIMITS.keys) err.push(`Troppe immagini (massimo ${LIMITS.keys}).`);
+  if (keys.length > LIMITS.keys) err.push(t('Troppe immagini (massimo {0}).', LIMITS.keys));
   for (const k of keys) {
-    const u = a[k]; total += typeof u === 'string' ? u.length : 0;
-    if (!KEY.test(k)) { err.push(`Chiave immagine non valida: "${k.slice(0, 40)}".`); continue; }
-    if (typeof u === 'string' && !/^data:image\/[a-z+]+(;[a-z0-9=-]+)*,[A-Za-z0-9+\/=%._~!*()'-]*$/i.test(u)) { err.push(`Immagine "${k}": il data URI contiene caratteri non codificati.`); continue; }
-    if (typeof u !== 'string' || !MIME.test(u)) { err.push(`Immagine "${k}": formato non ammesso (solo PNG, JPG, WEBP, GIF, SVG come data URI).`); continue; }
-    if (u.length > LIMITS.image) err.push(`Immagine "${k}" troppo pesante (${Math.round(u.length / 1000)} KB, massimo ${Math.round(LIMITS.image / 1000)} KB).`);
-    if (/^data:image\/svg/i.test(u) && !svgIsSafe(decodeSvg(u))) err.push(`Immagine "${k}": l'SVG contiene elementi non ammessi (script, eventi o collegamenti esterni).`);
+    const u = a[k]; total += typeof u === 'string' ? u.length : 0; const kk = k.slice(0, 40);
+    if (!KEY.test(k)) { err.push(t('Chiave immagine non valida: "{0}".', kk)); continue; }
+    if (typeof u === 'string' && !/^data:image\/[a-z+]+(;[a-z0-9=-]+)*,[A-Za-z0-9+\/=%._~!*()'-]*$/i.test(u)) { err.push(t('Immagine "{0}": il data URI contiene caratteri non codificati.', kk)); continue; }
+    if (typeof u !== 'string' || !MIME.test(u)) { err.push(t('Immagine "{0}": formato non ammesso (solo PNG, JPG, WEBP, GIF, SVG come data URI).', kk)); continue; }
+    if (u.length > LIMITS.image) err.push(t('Immagine "{0}" troppo pesante ({1} KB, massimo {2} KB).', kk, Math.round(u.length / 1000), Math.round(LIMITS.image / 1000)));
+    if (/^data:image\/svg/i.test(u) && !svgIsSafe(decodeSvg(u))) err.push(t('Immagine "{0}": l\'SVG contiene elementi non ammessi (script, eventi o collegamenti esterni).', kk));
   }
-  if (total > LIMITS.total) err.push(`Immagini troppo pesanti in totale (massimo ${Math.round(LIMITS.total / 1e6)} MB).`);
+  if (total > LIMITS.total) err.push(t('Immagini troppo pesanti in totale (massimo {0} MB).', Math.round(LIMITS.total / 1e6)));
   return err;
 }
 /** Versione ripulita di un file già validato. */

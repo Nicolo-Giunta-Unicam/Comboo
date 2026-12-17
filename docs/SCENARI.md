@@ -19,3 +19,5 @@ Uno scenario è **un solo file JSON** con dati di gioco e immagini incorporate. 
 - Gli scenari installati stanno in IndexedDB. Quello attivo si legge in `src/boot.ts` prima del resto del gioco: **cambiare scenario ricarica la pagina**.
 - Con uno scenario attivo il tutorial è nascosto (dipende dalle carte del gioco base).
 - **Crea pacchetto**: nel pannello Scenari, «Crea uno scenario dai dati correnti» usa i dati attuali (anche la bozza dell'Editor) e le immagini scelte dal computer (il nome del file è la chiave).
+
+- **Lingue**: il pannello Scenari, il pannello di bilanciamento e i messaggi di validazione sono tradotti (italiano/inglese) come il resto del gioco. I testi di uno scenario restano nella lingua in cui sono scritti (`meta.lang` è solo informativo).

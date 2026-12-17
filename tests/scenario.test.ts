@@ -13,7 +13,7 @@ test('scenario: file non valido o incompleto', () => {
   assert.ok(validateScenario(null).length); assert.ok(validateScenario({ format: 'altro' }).length);
   const f = make(); delete (f.game as Record<string, unknown>).regions; assert.ok(validateScenario(f).some(e => e.includes('regions')));
   assert.ok(validateScenario({ ...make(), meta: { id: 'Ab c', name: 'x' } }).some(e => e.includes('meta.id')));
-  assert.ok(validateScenario({ ...make(), formatVersion: 99 }).some(e => e.includes('non supportato')));
+  assert.ok(validateScenario({ ...make(), formatVersion: 99 }).some(e => e.includes('99')));
 });
 test('scenario: id con caratteri pericolosi rifiutati', () => {
   const f = make(); (f.game.regions as { id: string }[])[0].id = 'a"><img src=x onerror=alert(1)>'; assert.ok(validateScenario(f).some(e => e.includes('regions[0].id')));

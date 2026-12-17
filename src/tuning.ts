@@ -1,6 +1,7 @@
 // Modalità bilanciamento: correggi PV e attacco dei nemici mentre giochi una run, rigioca il duello ed esporta game.json.
 // Le correzioni (valori assoluti di hpMul/atkMul) restano in questo browser finché non le azzeri.
-import { RAW } from './gamedata';
+import { GAME, RAW } from './gamedata';
+import { t } from './i18n';
 import type { Run } from './engine';
 import { scoped } from './scope';
 const KEY = scoped('comboo.tuning.v1'), SNAP = scoped('comboo.tuning.snap'), MODE = 'comboo.tuning.on';
@@ -11,9 +12,10 @@ const all = (): Record<string, Over> => { try { return JSON.parse(get(KEY) ?? '{
 export const tuningOn = () => get(MODE) === '1';
 export const toggleTuning = () => put(MODE, tuningOn() ? '0' : '1');
 export const tuned = (id?: string): Over | undefined => (id ? all()[id] : undefined);
+const nameOf = (id: string) => GAME.regions.flatMap(g => g.enemies).find(e => e.id === id)?.name ?? id;
 const baseOf = (id: string): Over & { name: string; boss: boolean } => {
   for (const g of RAW.regions as unknown as { enemies: { id: string; name: string; hpMul?: number; atkMul?: number }[] }[]) {
-    const i = g.enemies.findIndex(e => e.id === id); if (i >= 0) { const e = g.enemies[i]; return { name: e.name, boss: i === g.enemies.length - 1, hp: e.hpMul ?? 1, atk: e.atkMul ?? 1 }; }
+    const i = g.enemies.findIndex(e => e.id === id); if (i >= 0) { const e = g.enemies[i]; return { name: nameOf(id), boss: i === g.enemies.length - 1, hp: e.hpMul ?? 1, atk: e.atkMul ?? 1 }; }
   }
   return { name: id, boss: false, hp: 1, atk: 1 };
 };
@@ -38,21 +40,22 @@ function exportData() {
 }
 function paint() {
   if (!box) return; if (!id) { box.innerHTML = ''; return; }
-  box.style.top = open ? '8px' : '45%'; box.style.maxHeight = 'calc(100% - 16px)'; box.style.overflowY = 'auto';
+  box.classList.toggle('open', open);
   const b = baseOf(id), cur = all()[id] ?? b, e = run?.combat?.enemy, goal = b.boss ? '8-10' : '5-6';
-  const btn = (a: string, label: string) => `<button data-t="${a}" style="padding:8px 10px;border-radius:8px;border:1px solid #c9a55a;background:#2a2118;color:#f4e6c4;cursor:pointer">${label}</button>`;
-  const row = (k: 'hp' | 'atk', label: string, now: string) => `<div style="display:flex;gap:4px;align-items:center"><b style="flex:1">${label} ×${cur[k].toFixed(2)}${now}</b>${[-15, -5, 5, 15].map(p => btn(`${k}:${p}`, `${p > 0 ? '+' : ''}${p}%`)).join('')}</div>`;
-  box.innerHTML = !open ? btn('open', `⚖️ ${last || 'Bilancia'}`) : `<div style="display:flex;flex-direction:column;gap:8px;width:min(340px,90vw);padding:12px;border-radius:12px;border:2px solid #c9a55a;background:#17120d;color:#f4e6c4;font-size:14px">
-    <b>⚖️ ${b.name}${b.boss ? ' (boss)' : ''}</b><span>Obiettivo: ${goal} turni${e ? ` · turno ${turns}` : last ? ` · ${last}` : ''}</span>
-    ${row('hp', 'PV', e ? ` (${e.hp}/${e.maxHp})` : '')}${row('atk', 'Attacco', e ? ` (${e.atk})` : '')}
-    ${get(SNAP) ? btn('retry', '↻ Rigioca questo duello') : ''}${btn('reset', 'Annulla le correzioni di questo nemico')}${btn('export', '⬇ Esporta game.json')}${btn('clear', 'Azzera tutte le correzioni')}${btn('close', 'Chiudi')}</div>`;
+  const btn = (a: string, label: string, cls = '') => `<button data-t="${a}" class="${cls}">${label}</button>`;
+  const row = (k: 'hp' | 'atk', label: string, now: string) => `<div class="tunerow"><b>${label} ×${cur[k].toFixed(2)}${now}</b><div class="tunebtns">${[-15, -5, 5, 15].map(p => btn(`${k}:${p}`, `${p > 0 ? '+' : ''}${p}%`)).join('')}</div></div>`;
+  box.innerHTML = !open ? btn('open', `⚖️ ${last || t('Bilancia')}`, 'tunebtn') : `<div class="mbox tunebox">
+    <h2>⚖️ <span data-notr>${b.name}</span>${b.boss ? ' · ' + t('Boss') : ''}</h2>
+    <small>${t('Obiettivo: {0} turni', goal)}${e ? ' · ' + t('Turno {0}', turns) : last ? ' · ' + last : ''}</small>
+    ${row('hp', t('PV'), e ? ` (${e.hp}/${e.maxHp})` : '')}${row('atk', t('Attacco'), e ? ` (${e.atk})` : '')}
+    ${get(SNAP) ? btn('retry', t('↻ Rigioca questo duello')) : ''}${btn('reset', t('Annulla le correzioni di questo nemico'))}${btn('export', t('⬇ Esporta i dati'))}${btn('clear', t('Azzera tutte le correzioni'))}${btn('close', t('Chiudi'), 'on')}</div>`;
 }
 /** Chiamata a ogni ridisegno: segue il duello in corso e ricorda l'esito dell'ultimo. */
 export function tuningSync(r: Run | null, apply: (r: Run) => void) {
   restore = apply; const wasFighting = !!run?.combat && turns > 0; run = r;
   if (!tuningOn()) { box?.remove(); box = null; open = false; return; }
   if (!box) {
-    box = document.createElement('div'); box.setAttribute('data-notr', ''); box.style.cssText = 'position:fixed;left:8px;top:45%;z-index:9999'; document.body.appendChild(box);
+    box = document.createElement('div'); box.className = 'tune'; document.body.appendChild(box);
     box.addEventListener('click', ev => {
       const a = (ev.target as HTMLElement).closest<HTMLElement>('[data-t]')?.dataset.t; if (!a) return; const [k, p] = a.split(':');
       if (k === 'open' || k === 'close') { open = k === 'open'; if (run) restore(run); }
@@ -65,6 +68,6 @@ export function tuningSync(r: Run | null, apply: (r: Run) => void) {
   }
   const c = r?.combat;
   if (c?.enemy.id) { id = c.enemy.id; turns = c.turn; last = ''; }
-  else if (wasFighting && r) { const goal = baseOf(id).boss ? [8, 10] : [5, 6]; last = `${r.phase === 'over' ? 'Sconfitta' : 'Fine'} in ${turns} turni (${turns < goal[0] ? 'corto' : turns > goal[1] ? 'lungo' : 'ok'})`; turns = 0; }
+  else if (wasFighting && r) { const goal = baseOf(id).boss ? [8, 10] : [5, 6]; last = `${r.phase === 'over' ? t('Duello perso') : t('Duello finito')} · ${t('{0} turni', turns)} · ${turns < goal[0] ? t('Troppo corto') : turns > goal[1] ? t('Troppo lungo') : t('Giusto')}`; turns = 0; }
   paint();
 }
